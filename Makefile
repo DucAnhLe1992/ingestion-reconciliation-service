@@ -8,7 +8,7 @@ BIN := $(CURDIR)/bin
 GOLANGCI_LINT := $(BIN)/golangci-lint-$(GOLANGCI_LINT_VERSION)
 
 .DEFAULT_GOAL := help
-.PHONY: help build run test lint fmt tidy check db-up db-down db-psql clean
+.PHONY: help build run test lint vuln fmt tidy check db-up db-down db-psql clean
 
 help: ## Show this list
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-9s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -26,13 +26,17 @@ lint: $(GOLANGCI_LINT) ## Run go vet and golangci-lint
 	go vet ./...
 	$(GOLANGCI_LINT) run
 
+# govulncheck is pinned in go.mod as a tool, so Dependabot updates it with the modules.
+vuln: ## Check the code and the Go release that builds it for known vulnerabilities
+	go tool govulncheck ./...
+
 fmt: $(GOLANGCI_LINT) ## Format the code (gofmt and goimports)
 	$(GOLANGCI_LINT) fmt
 
 tidy: ## Fail if go.mod or go.sum is not tidy
 	go mod tidy -diff
 
-check: tidy lint test build ## Everything CI checks
+check: tidy lint vuln test build ## Everything CI checks
 
 db-up: ## Start PostgreSQL on 127.0.0.1:5434 and wait until it is ready
 	docker compose up -d --wait

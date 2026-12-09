@@ -8,3 +8,6 @@ coverage.*
 
 # Local configuration
 .env
+
+# Private working notes, one file per milestone
+/notes/
