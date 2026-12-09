@@ -1,0 +1,10 @@
+# Built binaries and the downloaded golangci-lint
+/bin/
+
+# Test output
+*.test
+*.out
+coverage.*
+
+# Local configuration
+.env

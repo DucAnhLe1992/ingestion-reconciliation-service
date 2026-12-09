@@ -1,0 +1,27 @@
+# Weekly pull requests that move the pinned versions forward: the Go modules, the actions in the
+# workflows, and the PostgreSQL image. Each goes through CI like any other change.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      go-modules:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # A PostgreSQL major upgrade is done on purpose, not by a weekly pull request: a new major
+      # version cannot start on the old one's data.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]

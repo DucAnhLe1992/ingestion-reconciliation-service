@@ -1,0 +1,38 @@
+# golangci-lint configuration: https://golangci-lint.run/usage/configuration/
+version: "2"
+
+linters:
+  # errcheck, govet, ineffassign, staticcheck and unused.
+  default: standard
+  enable:
+    - bodyclose # HTTP response bodies are closed (the upstream client, M3).
+    - noctx # HTTP requests carry a context, so cancellation reaches them.
+    - errorlint # errors.Is and errors.As instead of == and type assertions; %w when wrapping.
+    - errname # Sentinel errors are ErrXxx, error types are XxxError.
+    - exhaustive # A switch over an enum-like type handles every value (run states, reason codes).
+    - nilerr # No `return nil` right after checking err != nil.
+    - sloglint # Consistent log/slog calls.
+    - thelper # Test helpers call t.Helper() first.
+    - modernize # Suggests newer standard-library idioms.
+    - misspell
+    - unconvert
+    - usestdlibvars
+    - nolintlint # Every //nolint names its linter and says why.
+  settings:
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+  exclusions:
+    presets:
+      # Unchecked errors from Close, fmt.Fprint* and the like.
+      - std-error-handling
+      - common-false-positives
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/DucAnhLe1992/ingestion-reconciliation-service

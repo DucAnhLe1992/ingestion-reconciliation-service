@@ -1,0 +1,26 @@
+# PostgreSQL for local development, on 127.0.0.1:5434 (the webhook delivery service uses 5433):
+#
+#   make db-up        # or: docker compose up -d --wait
+#
+# Connection string: postgres://ingestd:ingestd@127.0.0.1:5434/ingestd?sslmode=disable
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ingestd
+      POSTGRES_PASSWORD: ingestd
+      POSTGRES_DB: ingestd
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      # PostgreSQL 18 images keep their data in a versioned folder under /var/lib/postgresql.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ingestd -d ingestd"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  pgdata:
