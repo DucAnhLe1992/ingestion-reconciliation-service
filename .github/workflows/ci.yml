@@ -10,10 +10,14 @@ permissions:
 
 # Actions are pinned by commit, so that a moved tag cannot change what runs. Dependabot
 # proposes updates (.github/dependabot.yml). setup-go installs the toolchain go.mod names.
+# Every job has a time limit; GitHub's default is 6 hours.
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Longer than go test's own limit of 10 minutes per test binary, so that a hung test ends with
+    # Go's goroutine dump, which shows where it hung, rather than with a cancelled job.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -27,6 +31,7 @@ jobs:
 
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -39,12 +44,30 @@ jobs:
 
   vulnerabilities:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      # govulncheck is pinned in go.mod as a tool. It also checks the Go release named by the
-      # toolchain directive, so a Go security release fails this job until go.mod moves to it.
-      - name: No known vulnerability in the code or in the Go release that builds it
+      # govulncheck is pinned in go.mod as a tool. It fails when the code calls a function with a
+      # known vulnerability, in a module or in the Go release the toolchain directive names. Once
+      # the code uses net/http, a Go security release will often fix something it calls, and this
+      # job then fails until the directive moves to that release.
+      - name: No known vulnerability that the code calls, in its modules or its Go release
         run: go tool govulncheck ./...
+      # Dependabot doesn't move the toolchain directive (dependabot/dependabot-core#13520), so this
+      # step says when a newer patch release of Go is out. It runs even when govulncheck failed,
+      # since a toolchain that is behind is a common cause.
+      - name: Warn when a newer Go patch release is out
+        if: ${{ !cancelled() }}
+        run: |
+          # Changes go.mod in this job's copy only. Locally, make toolchain does the same.
+          current="$(awk '$1 == "toolchain" {print $2}' go.mod)"
+          go get toolchain@patch
+          latest="$(awk '$1 == "toolchain" {print $2}' go.mod)"
+          if [ "$current" != "$latest" ]; then
+            message="go.mod names $current; $latest is out. Run make toolchain and commit go.mod."
+            echo "::warning title=Go toolchain behind::$message"
+            echo "**Go toolchain behind.** $message" >> "$GITHUB_STEP_SUMMARY"
+          fi

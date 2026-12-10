@@ -69,7 +69,8 @@ request, in three jobs:
 - one runs govulncheck, which checks the code and the Go release that builds it.
 
 govulncheck is pinned in `go.mod` as a tool. Actions are pinned by commit, and Dependabot proposes
-updates weekly.
+updates weekly. Dependabot doesn't move the `toolchain` line in `go.mod`, so the vulnerabilities job
+warns when a newer Go patch release is out, and `make toolchain` moves to it.
 
 ## Repository layout
 

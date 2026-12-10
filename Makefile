@@ -8,7 +8,7 @@ BIN := $(CURDIR)/bin
 GOLANGCI_LINT := $(BIN)/golangci-lint-$(GOLANGCI_LINT_VERSION)
 
 .DEFAULT_GOAL := help
-.PHONY: help build run test lint vuln fmt tidy check db-up db-down db-psql clean
+.PHONY: help build run test lint vuln toolchain fmt tidy check db-up db-down db-psql clean
 
 help: ## Show this list
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-9s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -29,6 +29,10 @@ lint: $(GOLANGCI_LINT) ## Run go vet and golangci-lint
 # govulncheck is pinned in go.mod as a tool; Dependabot updates it (see .github/dependabot.yml).
 vuln: ## Check the code and the Go release that builds it for known vulnerabilities
 	go tool govulncheck ./...
+
+# Dependabot doesn't move go.mod's toolchain line; CI's vulnerabilities job warns when it is behind.
+toolchain: ## Move go.mod to the newest patch release of its Go version
+	go get toolchain@patch
 
 fmt: $(GOLANGCI_LINT) ## Format the code (gofmt and goimports)
 	$(GOLANGCI_LINT) fmt
