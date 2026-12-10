@@ -12,7 +12,10 @@ It is the second service in a portfolio with the
 a vehicle supplier to CarRental's cars.
 
 **Status:** milestone 0, the repository skeleton. Nothing is imported yet.
-[How it was built](docs/MILESTONES.md) records each milestone as it is finished.
+
+**How it is built:** one milestone at a time, with GitHub Copilot as a pair programmer, so the
+commits it helped with name it as co-author. [How it was built](docs/MILESTONES.md) records each
+milestone as it is finished: what it added, and the experiments that broke it.
 
 ## Guarantees
 
