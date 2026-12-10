@@ -6,6 +6,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Indirect modules too. go.mod marks golang.org/x/vuln (govulncheck) indirect, because only the
+    # tool directive uses it, and by default Dependabot updates direct requirements only.
+    allow:
+      - dependency-type: all
     groups:
       go-modules:
         patterns: ["*"]

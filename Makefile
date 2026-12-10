@@ -26,7 +26,7 @@ lint: $(GOLANGCI_LINT) ## Run go vet and golangci-lint
 	go vet ./...
 	$(GOLANGCI_LINT) run
 
-# govulncheck is pinned in go.mod as a tool, so Dependabot updates it with the modules.
+# govulncheck is pinned in go.mod as a tool; Dependabot updates it (see .github/dependabot.yml).
 vuln: ## Check the code and the Go release that builds it for known vulnerabilities
 	go tool govulncheck ./...
 
